@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Medical Group - Design Feedback Tool</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: #16213e;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .page-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .page-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        
+        .page-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .page-btn.active {
+            background: #e94560;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            background: #e94560;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #ff6b6b;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .main {
+            display: flex;
+            height: calc(100vh - 65px);
+        }
+        
+        .canvas-container {
+            flex: 1;
+            overflow: auto;
+            position: relative;
+            background: #0f0f1a;
+        }
+        
+        .screenshot-wrapper {
+            position: relative;
+            display: inline-block;
+            min-width: 100%;
+        }
+        
+        .screenshot {
+            display: block;
+            max-width: 100%;
+        }
+        
+        .marker {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: #e94560;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+        
+        .marker:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .marker.selected {
+            background: #4fc3f7;
+        }
+        
+        .sidebar {
+            width: 380px;
+            background: #16213e;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-weight: 600;
+        }
+        
+        .comments-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .comment-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .comment-card:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .comment-card.selected {
+            border: 2px solid #4fc3f7;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .comment-number {
+            background: #e94560;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .comment-delete {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            padding: 4px;
+        }
+        
+        .comment-delete:hover {
+            color: #ff6b6b;
+        }
+        
+        .comment-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .comment-meta {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 8px;
+        }
+        
+        .add-comment-form {
+            padding: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .add-comment-form textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .add-comment-form textarea:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+        
+        .add-comment-form textarea::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+        
+        .form-hint {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .export-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .export-modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .export-text {
+            background: #0f0f1a;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4fc3f7;
+            color: #1a1a2e;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            🎯 VIP Design Feedback
+        </div>
+        <div class="page-selector" id="pageSelector">
+            <!-- Pages loaded dynamically -->
+        </div>
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="exportComments()">📋 Export</button>
+            <button class="btn" onclick="clearComments()">🗑️ Clear All</button>
+        </div>
+    </div>
+    
+    <div class="main">
+        <div class="canvas-container" id="canvasContainer">
+            <div class="screenshot-wrapper" id="screenshotWrapper">
+                <img class="screenshot" id="screenshot" src="" alt="Page screenshot">
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="sidebar-header">
+                💬 Comments (<span id="commentCount">0</span>)
+            </div>
+            <div class="comments-list" id="commentsList">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+                    <p>Click anywhere on the screenshot to add a comment</p>
+                </div>
+            </div>
+            <div class="add-comment-form" id="addCommentForm" style="display: none;">
+                <textarea id="commentInput" placeholder="Describe the bug or feedback..."></textarea>
+                <div class="form-hint">Press Enter to save, Escape to cancel</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="export-modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Feedback</h3>
+                <button class="modal-close" onclick="closeExportModal()">×</button>
+            </div>
+            <div class="export-text" id="exportText"></div>
+            <button class="btn" style="margin-top: 16px; width: 100%;" onclick="copyExport()">📋 Copy to Clipboard</button>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        let pages = [];
+        let currentPage = null;
+        let comments = JSON.parse(localStorage.getItem('vip-feedback-comments') || '{}');
+        let pendingMarker = null;
+        let selectedCommentId = null;
+        
+        // Load pages data
+        async function loadPages() {
+            try {
+                const response = await fetch('pages.json');
+                pages = await response.json();
+                renderPageSelector();
+                if (pages.length > 0) {
+                    selectPage(pages[0].name);
+                }
+            } catch (err) {
+                console.error('Failed to load pages:', err);
+            }
+        }
+        
+        function renderPageSelector() {
+            const container = document.getElementById('pageSelector');
+            container.innerHTML = pages.map(p => `
+                <button class="page-btn" data-page="${p.name}" onclick="selectPage('${p.name}')">
+                    ${p.name.replace(/-/g, ' ')}
+                </button>
+            `).join('');
+        }
+        
+        function selectPage(pageName) {
+            currentPage = pageName;
+            
+            // Update active button
+            document.querySelectorAll('.page-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.page === pageName);
+            });
+            
+            // Load screenshot
+            const page = pages.find(p => p.name === pageName);
+            if (page) {
+                document.getElementById('screenshot').src = page.screenshot;
+            }
+            
+            renderComments();
+        }
+        
+        // Screenshot click handler
+        document.getElementById('screenshotWrapper').addEventListener('click', (e) => {
+            if (e.target.classList.contains('marker')) return;
+            
+            const wrapper = document.getElementById('screenshotWrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const scrollLeft = document.getElementById('canvasContainer').scrollLeft;
+            const scrollTop = document.getElementById('canvasContainer').scrollTop;
+            
+            const x = ((e.clientX - rect.left + scrollLeft) / wrapper.offsetWidth) * 100;
+            const y = ((e.clientY - rect.top + scrollTop) / wrapper.offsetHeight) * 100;
+            
+            addPendingMarker(x, y);
+        });
+        
+        function addPendingMarker(x, y) {
+            // Remove existing pending marker
+            if (pendingMarker) {
+                pendingMarker.remove();
+            }
+            
+            const pageComments = comments[currentPage] || [];
+            const number = pageComments.length + 1;
+            
+            const marker = document.createElement('div');
+            marker.className = 'marker pending';
+            marker.style.left = x + '%';
+            marker.style.top = y + '%';
+            marker.textContent = number;
+            marker.dataset.x = x;
+            marker.dataset.y = y;
+            
+            document.getElementById('screenshotWrapper').appendChild(marker);
+            pendingMarker = marker;
+            
+            // Show comment form
+            document.getElementById('addCommentForm').style.display = 'block';
+            const input = document.getElementById('commentInput');
+            input.value = '';
+            input.focus();
+        }
+        
+        // Comment input handlers
+        document.getElementById('commentInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                saveComment();
+            } else if (e.key === 'Escape') {
+                cancelComment();
+            }
+        });
+        
+        function saveComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            
+            if (!text || !pendingMarker) return;
+            
+            if (!comments[currentPage]) {
+                comments[currentPage] = [];
+            }
+            
+            comments[currentPage].push({
+                id: Date.now(),
+                x: parseFloat(pendingMarker.dataset.x),
+                y: parseFloat(pendingMarker.dataset.y),
+                text: text,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('vip-feedback-comments', JSON.stringify(comments));
+            
+            pendingMarker.classList.remove('pending');
+            pendingMarker = null;
+            
+            document.getElementById('addCommentForm').style.display = 'none';
+            renderComments();
+        }
+        
+        function cancelComment() {
+            if (pendingMarker) {
+                pendingMarker.remove();
+                pendingMarker = null;
+            }
+            document.getElementById('addCommentForm').style.display = 'none';
+        }
+        
+        function renderComments() {
+            const pageComments = comments[currentPage] || [];
+            const list = document.getElementById('commentsList');
+            const countEl = document.getElementById('commentCount');
+            
+            countEl.textContent = pageComments.length;
+            
+            // Remove old markers (except pending)
+            document.querySelectorAll('.marker:not(.pending)').forEach(m => m.remove());
+            
+            if (pageComments.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+                        <p>Click anywhere on the screenshot to add a comment</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = pageComments.map((c, i) => `
+                <div class="comment-card ${c.id === selectedCommentId ? 'selected' : ''}" 
+                     onclick="selectComment(${c.id})" data-id="${c.id}">
+                    <div class="comment-header">
+                        <span class="comment-number">${i + 1}</span>
+                        <button class="comment-delete" onclick="deleteComment(${c.id}, event)">🗑️</button>
+                    </div>
+                    <div class="comment-text">${escapeHtml(c.text)}</div>
+                    <div class="comment-meta">${formatDate(c.createdAt)}</div>
+                </div>
+            `).join('');
+            
+            // Add markers
+            const wrapper = document.getElementById('screenshotWrapper');
+            pageComments.forEach((c, i) => {
+                const marker = document.createElement('div');
+                marker.className = `marker ${c.id === selectedCommentId ? 'selected' : ''}`;
+                marker.style.left = c.x + '%';
+                marker.style.top = c.y + '%';
+                marker.textContent = i + 1;
+                marker.onclick = () => selectComment(c.id);
+                wrapper.appendChild(marker);
+            });
+        }
+        
+        function selectComment(id) {
+            selectedCommentId = selectedCommentId === id ? null : id;
+            renderComments();
+            
+            // Scroll to marker
+            if (selectedCommentId) {
+                const comment = (comments[currentPage] || []).find(c => c.id === id);
+                if (comment) {
+                    const container = document.getElementById('canvasContainer');
+                    const wrapper = document.getElementById('screenshotWrapper');
+                    const x = (comment.x / 100) * wrapper.offsetWidth;
+                    const y = (comment.y / 100) * wrapper.offsetHeight;
+                    container.scrollTo({
+                        left: x - container.offsetWidth / 2,
+                        top: y - container.offsetHeight / 2,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        }
+        
+        function deleteComment(id, event) {
+            event.stopPropagation();
+            if (!confirm('Delete this comment?')) return;
+            
+            comments[currentPage] = (comments[currentPage] || []).filter(c => c.id !== id);
+            localStorage.setItem('vip-feedback-comments', JSON.stringify(comments));
+            renderComments();
+        }
+        
+        function clearComments() {
+            if (!confirm('Clear all comments for this page?')) return;
+            comments[currentPage] = [];
+            localStorage.setItem('vip-feedback-comments', JSON.stringify(comments));
+            renderComments();
+        }
+        
+        function exportComments() {
+            let text = `VIP Medical Group - Design Feedback Report\n`;
+            text += `Generated: ${new Date().toLocaleString()}\n`;
+            text += `${'='.repeat(50)}\n\n`;
+            
+            for (const page of pages) {
+                const pageComments = comments[page.name] || [];
+                if (pageComments.length === 0) continue;
+                
+                text += `📄 PAGE: ${page.name}\n`;
+                text += `   URL: ${page.url}\n`;
+                text += `${'-'.repeat(40)}\n`;
+                
+                pageComments.forEach((c, i) => {
+                    text += `\n   #${i + 1} [Position: ${c.x.toFixed(1)}%, ${c.y.toFixed(1)}%]\n`;
+                    text += `   ${c.text}\n`;
+                    text += `   — ${formatDate(c.createdAt)}\n`;
+                });
+                
+                text += `\n`;
+            }
+            
+            document.getElementById('exportText').textContent = text;
+            document.getElementById('exportModal').classList.add('show');
+        }
+        
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.remove('show');
+        }
+        
+        function copyExport() {
+            const text = document.getElementById('exportText').textContent;
+            navigator.clipboard.writeText(text);
+            showToast('Copied to clipboard!');
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleString();
+        }
+        
+        // Initialize
+        loadPages();
+    </script>
+</body>
+</html>

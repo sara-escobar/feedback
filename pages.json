@@ -1,0 +1,44 @@
+[
+  {
+    "name": "home",
+    "url": "https://www.vipmedicalgroup.com/",
+    "screenshot": "screenshots/home.png",
+    "capturedAt": "2026-03-03T22:12:27.881Z"
+  },
+  {
+    "name": "about-us",
+    "url": "https://www.vipmedicalgroup.com/about-us/",
+    "screenshot": "screenshots/about-us.png",
+    "capturedAt": "2026-03-03T22:12:31.280Z"
+  },
+  {
+    "name": "meet-our-doctors",
+    "url": "https://www.vipmedicalgroup.com/meet-our-doctors/",
+    "screenshot": "screenshots/meet-our-doctors.png",
+    "capturedAt": "2026-03-03T22:12:34.037Z"
+  },
+  {
+    "name": "what-to-expect",
+    "url": "https://www.vipmedicalgroup.com/what-to-expect/",
+    "screenshot": "screenshots/what-to-expect.png",
+    "capturedAt": "2026-03-03T22:12:36.578Z"
+  },
+  {
+    "name": "locations",
+    "url": "https://www.vipmedicalgroup.com/locations/",
+    "screenshot": "screenshots/locations.png",
+    "capturedAt": "2026-03-03T22:12:38.899Z"
+  },
+  {
+    "name": "your-visit",
+    "url": "https://www.vipmedicalgroup.com/your-visit/",
+    "screenshot": "screenshots/your-visit.png",
+    "capturedAt": "2026-03-03T22:12:40.731Z"
+  },
+  {
+    "name": "book-appointment",
+    "url": "https://www.vipmedicalgroup.com/book-appointment/",
+    "screenshot": "screenshots/book-appointment.png",
+    "capturedAt": "2026-03-03T22:12:41.958Z"
+  }
+]
